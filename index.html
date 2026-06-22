@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DummyJSON Product Display</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #fff6fb 20%, #e6fff7 35%, #f6f0ff 80%);
+            background-attachment: fixed;
+            color: #1f2937;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            margin: 0; 
+            font-size: 2.5rem; 
+            font-weight: 900; 
+            color: #2c2c3a;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .controls-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 12px;
+        }
+
+        #products-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+        }
+
+        .product-card {
+            background:linear-gradient(135deg, #fff6fb 20%, #e6fff7 35%, #f6f0ff 80%);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            box-shadow: 0 10px 24px rgba(102,84,255,0.04);
+            padding: 18px;
+            text-align: center;
+            transition: transform 0.22s, box-shadow 0.22s;
+            border: 1px solid rgba(200,190,255,0.35);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .product-card.selected {
+            box-shadow: 0 24px 48px rgba(102,84,255,0.15);
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(107,91,255,0.8);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .product-card:hover:not(.selected) {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(102,84,255,0.08);
+        }
+
+        .product-image {
+            max-width: 100%;
+            height: 150px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .product-name {
+            font-size: 1rem;
+            color: black;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        .product-price {
+            margin-top: 6px;
+            color: #6b5bff;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .product-brand {
+            margin-top: 6px;
+            color: #555;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .product-rating {
+            margin-top: 4px;
+            color: #ff9800;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .bottom-detail-panel {
+    max-width: 1200px;
+    margin: 40px auto 20px auto;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 15px 40px rgba(23, 14, 44, 0.08);
+    
+    
+    border: 1px solid rgba(34, 20, 160, 0.705);
+    
+    display: none;
+    box-sizing: border-box;
+}
+
+        .bottom-detail-panel.visible {
+            display: block;
+        }
+
+        .bottom-detail-panel h4 { margin: 0 0 12px 0; font-size: 1.4rem; color: #2c2c3a; }
+        .bottom-detail-panel p { margin: 0; color: #444; line-height: 1.6; }
+        .detail-grid { display: flex; gap: 24px; align-items: flex-start; margin-top: 16px; }
+        .detail-image { width: 180px; height: 180px; border-radius: 8px; object-fit: contain; background: #fafafa; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.05); }
+        .detail-info { flex: 1; }
+        .desc-text { margin-top: 12px; color: #555; line-height: 1.8; font-size: 0.95rem; white-space: normal; word-wrap: break-word; }
+        .prop-row { display: flex; gap: 10px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+        .prop { background: linear-gradient(90deg,#f6f0ff,#fff6fb); padding: 6px 12px; border-radius: 8px; font-weight: 600; color: #3b3b4a; font-size: 0.85rem; }
+        
+        .loading {
+            text-align: center;
+            font-size: 1.2rem;
+            grid-column: 1 / -1;
+            padding: 40px;
+            color: #666;
+        }
+
+        .search-box-wrapper, .category-box-wrapper {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 999px;
+            padding: 6px 16px;
+            border: 1px solid rgba(140,120,200,0.25);
+            box-shadow: 0 10px 30px rgba(102,84,255,0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box-wrapper { width: 280px; }
+        .category-box-wrapper { width: 200px; }
+
+        .search-box-wrapper:focus-within, .category-box-wrapper:focus-within {
+            border-color: rgba(102,84,255,0.85);
+            box-shadow: 0 12px 35px rgba(102,84,255,0.15);
+        }
+
+        .small-search, .category-select {
+            width: 100%;
+            border: none;
+            font-size: 0.95rem;
+            background: transparent;
+            color: #1f2937;
+        }
+        .small-search:focus, .category-select:focus { outline: none; }
+        .small-search::placeholder { color: rgba(92, 72, 136, 0.5); }
+
+        /* Guarantees the window always has room to scroll down */
+        #scroll-buffer {
+            display: none;
+            height: 600px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>Products</h1>
+
+        <div class="controls-container">
+            <div class="category-box-wrapper">
+                <select id="categorySelect" class="category-select">
+                    <option value="All">All Categories</option>
+                </select>
+            </div>
+
+            <div class="search-box-wrapper">
+                <input id="searchBox" class="small-search" placeholder="Search products...">
+            </div>
+        </div>
+    </div>
+    
+    <div id="products-container">
+        <div class="loading">Loading products...</div>
+    </div>
+
+    <div id="bottomDetailPanel" class="bottom-detail-panel">
+        <div id="panelInnerContent"></div>
+    </div>
+
+    <div id="scroll-buffer"></div>
+
+    <script>
+        const container = document.getElementById('products-container');
+        const searchBox = document.getElementById('searchBox');
+        const categorySelect = document.getElementById('categorySelect');
+        const bottomDetailPanel = document.getElementById('bottomDetailPanel');
+        const panelInnerContent = document.getElementById('panelInnerContent');
+        const scrollBuffer = document.getElementById('scroll-buffer');
+        
+        let productsData = [];
+
+        function renderProducts(list) {
+            container.innerHTML = '';
+            if (!list || list.length === 0) {
+                container.innerHTML = '<div class="loading">No products match your search.</div>';
+                return;
+            }
+
+            list.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.dataset.id = product.id;
+
+                const img = document.createElement('img');
+                img.className = 'product-image';
+                img.src = product.images && product.images.length > 0 ? product.images[0] : product.thumbnail;
+                img.alt = product.title;
+
+                const title = document.createElement('div');
+                title.className = 'product-name';
+                title.textContent = product.title;
+
+                const price = document.createElement('div');
+                price.className = 'product-price';
+                price.textContent = product.price !== undefined ? '$' + product.price : '';
+
+                card.appendChild(img);
+                card.appendChild(title);
+                card.appendChild(price);
+
+                card.addEventListener('click', () => {
+                    highlightCard(product.id);
+                    showProductDetail(product);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function highlightCard(id) {
+            const prev = document.querySelector('.product-card.selected');
+            if (prev) prev.classList.remove('selected');
+            const card = container.querySelector(`[data-id="${id}"]`);
+            if (card) {
+                card.classList.add('selected');
+            }
+        }
+
+        function renderPanelMarkup(data, isLoading) {
+            const title = data.title || 'Product Details';
+            const brand = data.brand || '—';
+            const price = data.price !== undefined ? data.price : '—';
+            const rating = data.rating !== undefined ? data.rating : '—';
+            const desc = data.description || 'No description available.';
+            const imgUrl = (data.images && data.images.length > 0) ? data.images[0] : (data.thumbnail || '');
+
+            panelInnerContent.innerHTML = `
+                <h4>${title}</h4>
+                <div class="prop-row">
+                    <div class="prop">Brand: ${brand}</div>
+                    <div class="prop">Price: $${price}</div>
+                    <div class="prop">Rating: ${rating} ⭐</div>
+                </div>
+                <div class="detail-grid">
+                    <img class="detail-image" src="${imgUrl}" alt="${title}" />
+                    <div class="detail-info">
+                        <p style="font-weight: 700; color: #2c2c3a; margin-bottom: 6px;">Product Description:</p>
+                        <p class="desc-text">${desc}</p>
+                        ${isLoading ? '<div style="margin-top:10px; font-style:italic; color:#888; font-size:0.85rem;">Updating full description properties...</div>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showProductDetail(p) {
+            // Reveal bottom panel and reserve scroll space
+            bottomDetailPanel.classList.add('visible');
+            scrollBuffer.style.display = 'block';
+
+            // show lightweight/placeholder markup immediately
+            renderPanelMarkup(p, true);
+
+            // adjust buffer height to match panel so the page can scroll fully
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const h = bottomDetailPanel.offsetHeight || 360;
+                    scrollBuffer.style.height = (h + 160) + 'px';
+                    try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch(e) {}
+                    bottomDetailPanel.setAttribute('tabindex', '-1');
+                    bottomDetailPanel.focus({ preventScroll: true });
+                });
+            });
+
+            // fetch full product details and update panel, then ensure visibility
+            fetch('https://dummyjson.com/products/' + p.id)
+                .then(r => r.json())
+                .then(fullProduct => {
+                    renderPanelMarkup(fullProduct, false);
+                    requestAnimationFrame(() => {
+                        const h = bottomDetailPanel.offsetHeight || 360;
+                        scrollBuffer.style.height = (h + 160) + 'px';
+                        try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch(e) {}
+                        bottomDetailPanel.focus({ preventScroll: true });
+                    });
+                })
+                .catch(err => {
+                    console.error('Detailed specifications fetch error:', err);
+                    renderPanelMarkup(p, false);
+                    requestAnimationFrame(() => {
+                        const h = bottomDetailPanel.offsetHeight || 360;
+                        scrollBuffer.style.height = (h + 160) + 'px';
+                        try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch(e) {}
+                        bottomDetailPanel.focus({ preventScroll: true });
+                    });
+                });
+        }
+
+        fetch('https://dummyjson.com/products')
+            .then(response => response.json())
+            .then(data => {
+                productsData = data.products;
+
+                const cats = Array.from(new Set(productsData.map(p => p.category))).sort();
+                cats.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat;
+                    opt.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+                    categorySelect.appendChild(opt);
+                });
+
+                function getFilteredProducts() {
+                    const q = searchBox.value.trim().toLowerCase();
+                    const category = categorySelect.value || 'All';
+
+                    return productsData.filter(p => {
+                        const matchesQuery = q === '' || 
+                            (p.title && p.title.toLowerCase().includes(q)) || 
+                            (p.description && p.description.toLowerCase().includes(q));
+                        const matchesCategory = (category === 'All') || (p.category === category);
+                        return matchesQuery && matchesCategory;
+                    });
+                }
+
+                function updateResults(autoOpenSingle = false) {
+                    const list = getFilteredProducts();
+                    renderProducts(list);
+                    
+                    if (list.length === 1 && autoOpenSingle) {
+                        highlightCard(list[0].id);
+                        showProductDetail(list[0]);
+                    } else {
+                        bottomDetailPanel.classList.remove('visible');
+                        scrollBuffer.style.display = 'none';
+                    }
+                }
+
+                updateResults(false);
+
+                searchBox.addEventListener('input', () => updateResults(false));
+                categorySelect.addEventListener('change', () => updateResults(false));
+            })
+            .catch(error => {
+                console.error('System failed to parse inventory load:', error);
+                container.innerHTML = '<div class="loading">Failed to load system products database.</div>';
+            });
+    </script>
+</body>
+</html>
